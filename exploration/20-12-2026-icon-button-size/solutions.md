@@ -9,7 +9,7 @@ date: 2026-12-21
 
 ## Problem recap
 
-The Data Grid renders a built-in icon in 200 places across its community, Pro and Premium components. 81 of them hardcode `fontSize="small"`, 10 hardcode `fontSize="inherit"`, and the rest pass no `fontSize`. The Charts Pro toolbar hardcodes `fontSize="small"` on its zoom in, zoom out and export icons.
+The Data Grid renders a built-in icon in about 115 places across its community, Pro and Premium components. 81 of them hardcode `fontSize="small"`, 10 hardcode `fontSize="inherit"`, and the rest pass no `fontSize`. The Charts Pro toolbar hardcodes `fontSize="small"` on its zoom in, zoom out and export icons.
 No theme key reaches these icons today. A good solution lets a theme, and the density enhancers from #23799, set icon props for every built-in icon in one place. Themes that don't set the key must render exactly as before.
 
 An earlier version of this brief compared enhancer-only overrides, Material UI theme defaults, and a dedicated `iconButtonSize` option. The team rejected all three in favor of the solution below.
@@ -32,10 +32,10 @@ An earlier version of this brief compared enhancer-only overrides, Material UI t
 - **Key parts / tools:**
   - `GridSlotProps` in `packages/x-data-grid/src/models/gridSlotsComponentsProps.ts` gets `baseIcon: GridBaseIconProps`. The type and its `BaseIconPropsOverrides` module augmentation already exist and need no new name.
   - `ChartsSlotProps` in `packages/x-charts/src/internals/material/index.ts` gets a matching `baseIcon` entry.
-  - About 200 Data Grid icon sites and the 3 Charts Pro toolbar icons change their props merge.
+  - About 115 Data Grid icon sites and the 3 Charts Pro toolbar icons change their props merge.
   - The `enhanceDensity` functions in `packages/x-data-grid/src/density/` and `packages/x-charts-pro/src/density/` add one `addDefaultProps` call each.
   - Proptypes, API docs, and the slots docs pages need updates. No new dependency.
-- **Trade-off:** One key, named like the existing base slots, reaches every icon, and the default rendering can't change because the hardcoded `small` stays as the fallback. The cost is a change at about 200 call sites, each of which must pick the right merge order. A site that gets the order wrong either ignores the theme or breaks an `inherit` icon, so the change needs a test that sets `baseIcon` and checks each kind of site. Charts has no shared theme key, so a theme repeats `baseIcon` once per Pro chart type. For icons with no `fontSize`, the parent's CSS (for example the Material UI `Button` `startIcon` rule) can still override `baseIcon.fontSize`.
+- **Trade-off:** One key, named like the existing base slots, reaches every icon, and the default rendering can't change because the hardcoded `small` stays as the fallback. The cost is a change at about 115 call sites, each of which must pick the right merge order. A site that gets the order wrong either ignores the theme or breaks an `inherit` icon, so the change needs a test that sets `baseIcon` and checks each kind of site. Charts has no shared theme key, so a theme repeats `baseIcon` once per Pro chart type. For icons with no `fontSize`, the parent's CSS (for example the Material UI `Button` `startIcon` rule) can still override `baseIcon.fontSize`.
 - **Prototype:** not prototyped: single solution, nothing to compare.
 
 ## Open decisions
